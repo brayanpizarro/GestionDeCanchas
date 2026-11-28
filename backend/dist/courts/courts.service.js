@@ -30,6 +30,8 @@ let CourtsService = CourtsService_1 = class CourtsService {
     normalizeImagePath(imagePath) {
         if (!imagePath)
             return '';
+        if (/^https?:\/\//i.test(imagePath))
+            return imagePath;
         let cleanPath = imagePath.replace(/^\/+uploads\/+/g, '');
         cleanPath = cleanPath.replace(/^uploads\/+/g, '');
         const finalPath = `/uploads/${cleanPath}`;

@@ -22,6 +22,7 @@ export class CourtsService {
      */
     private normalizeImagePath(imagePath: string): string {
         if (!imagePath) return '';
+        if (/^https?:\/\//i.test(imagePath)) return imagePath;
         
         // Remover cualquier prefijo /uploads/ al inicio
         let cleanPath = imagePath.replace(/^\/+uploads\/+/g, '');

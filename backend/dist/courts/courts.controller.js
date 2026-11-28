@@ -17,6 +17,7 @@ exports.CourtsController = void 0;
 const common_1 = require("@nestjs/common");
 const platform_express_1 = require("@nestjs/platform-express");
 const multer_config_1 = require("../config/multer.config");
+const image_upload_1 = require("../config/image-upload");
 const courts_service_1 = require("./courts.service");
 const create_court_dto_1 = require("./dto/create-court.dto");
 const update_court_dto_1 = require("./dto/update-court.dto");
@@ -26,15 +27,14 @@ let CourtsController = CourtsController_1 = class CourtsController {
     constructor(courtsService) {
         this.courtsService = courtsService;
     }
-    create(createCourtDto, file) {
+    async create(createCourtDto, file) {
         this.logger.log('Received create court request:', {
             dto: createCourtDto,
             hasFile: !!file,
             fileName: file?.originalname,
-            filePath: file?.path,
         });
         if (file) {
-            createCourtDto['imagePath'] = file.path.replace(/\\/g, '/');
+            createCourtDto['imagePath'] = await (0, image_upload_1.saveUploadedImage)(file);
             this.logger.log('Added image path to court data:', createCourtDto['imagePath']);
         }
         else {
@@ -51,9 +51,9 @@ let CourtsController = CourtsController_1 = class CourtsController {
     updateStatus(id, body) {
         return this.courtsService.updateStatus(+id, body.status);
     }
-    update(id, updateCourtDto, file) {
+    async update(id, updateCourtDto, file) {
         if (file) {
-            updateCourtDto['imagePath'] = file.path.replace(/\\/g, '/');
+            updateCourtDto['imagePath'] = await (0, image_upload_1.saveUploadedImage)(file);
         }
         return this.courtsService.update(+id, updateCourtDto);
     }
@@ -72,7 +72,7 @@ __decorate([
     __param(1, (0, common_1.UploadedFile)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [create_court_dto_1.CreateCourtDto, Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], CourtsController.prototype, "create", null);
 __decorate([
     (0, common_1.Get)(),
@@ -103,7 +103,7 @@ __decorate([
     __param(2, (0, common_1.UploadedFile)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, update_court_dto_1.UpdateCourtDto, Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], CourtsController.prototype, "update", null);
 __decorate([
     (0, common_1.Delete)(':id'),

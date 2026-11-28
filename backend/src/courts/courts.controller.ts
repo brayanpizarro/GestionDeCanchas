@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Body, Param, Put, Delete, UseInterceptors, UploadedFile, Patch, Logger } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { multerConfig } from '../config/multer.config';
+import { saveUploadedImage } from '../config/image-upload';
 import { CourtsService } from './courts.service';
 import { CreateCourtDto } from './dto/create-court.dto';
 import { UpdateCourtDto } from './dto/update-court.dto';
@@ -13,16 +14,15 @@ export class CourtsController {
 
     @Post()
     @UseInterceptors(FileInterceptor('image', multerConfig))
-    create(@Body() createCourtDto: CreateCourtDto, @UploadedFile() file: Express.Multer.File) {
+    async create(@Body() createCourtDto: CreateCourtDto, @UploadedFile() file: Express.Multer.File) {
         this.logger.log('Received create court request:', {
             dto: createCourtDto,
             hasFile: !!file,
             fileName: file?.originalname,
-            filePath: file?.path,
         });
 
         if (file) {
-            createCourtDto['imagePath'] = file.path.replace(/\\/g, '/');
+            createCourtDto['imagePath'] = await saveUploadedImage(file);
             this.logger.log('Added image path to court data:', createCourtDto['imagePath']);
         } else {
             this.logger.warn('No image file received for court creation');
@@ -47,9 +47,9 @@ export class CourtsController {
 
     @Put(':id')
     @UseInterceptors(FileInterceptor('image', multerConfig))
-    update(@Param('id') id: string, @Body() updateCourtDto: UpdateCourtDto, @UploadedFile() file: Express.Multer.File) {
+    async update(@Param('id') id: string, @Body() updateCourtDto: UpdateCourtDto, @UploadedFile() file: Express.Multer.File) {
         if (file) {
-            updateCourtDto['imagePath'] = file.path.replace(/\\/g, '/');
+            updateCourtDto['imagePath'] = await saveUploadedImage(file);
         }
         return this.courtsService.update(+id, updateCourtDto);
     }

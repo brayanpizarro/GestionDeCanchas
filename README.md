@@ -185,7 +185,7 @@ VITE_API_URL=https://<dominio-del-backend>/api/v1
 4. Desplegar el frontend con `VITE_API_URL` apuntando al backend.
 5. Probar registro, login, consulta de disponibilidad y creación de reservas.
 
-El directorio `backend/uploads` contiene archivos cargados por los usuarios. En producción se recomienda asociar un volumen persistente de Coolify a `/app/uploads` o migrar estos archivos a almacenamiento de objetos; de lo contrario, podrían perderse al recrear el contenedor.
+Las imágenes de canchas y productos se suben a Cloudinary cuando el backend tiene `CLOUDINARY_URL` (o `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET`) y se guarda su URL `https://...` en la base de datos. Sin estas variables, en desarrollo local se guardan en `backend/uploads`, que no persiste en producción.
 
 ## Comandos del backend
 

@@ -19,6 +19,7 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { AuthGuard } from '../auth/guard/auth.guard';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { multerConfig } from '../config/multer.config';
+import { saveUploadedImage } from '../config/image-upload';
 
 @Controller('products')
 export class ProductsController {
@@ -50,7 +51,6 @@ export class ProductsController {
                 dto: createProductDto,
                 hasFile: !!file,
                 fileName: file?.originalname,
-                filePath: file?.path,
                 name: createProductDto.name,
                 category: createProductDto.category,
                 price: createProductDto.price,
@@ -61,7 +61,7 @@ export class ProductsController {
             const productData = { ...createProductDto };
             
             if (file) {
-                productData.imagePath = file.path.replace(/\\/g, '/');
+                productData.imagePath = await saveUploadedImage(file);
                 this.logger.log('Added image path to product data:', productData.imagePath);
             } else {
                 this.logger.warn('No image file received for product creation');
@@ -160,7 +160,7 @@ export class ProductsController {
             }
             
             if (file) {
-                productData.imagePath = file.path.replace(/\\/g, '/');
+                productData.imagePath = await saveUploadedImage(file);
                 this.logger.log('Added image path:', productData.imagePath);
             }
 

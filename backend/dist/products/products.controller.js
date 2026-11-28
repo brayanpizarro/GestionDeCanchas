@@ -21,6 +21,7 @@ const update_product_dto_1 = require("./dto/update-product.dto");
 const auth_guard_1 = require("../auth/guard/auth.guard");
 const platform_express_1 = require("@nestjs/platform-express");
 const multer_config_1 = require("../config/multer.config");
+const image_upload_1 = require("../config/image-upload");
 let ProductsController = ProductsController_1 = class ProductsController {
     productsService;
     logger = new common_1.Logger(ProductsController_1.name);
@@ -42,7 +43,6 @@ let ProductsController = ProductsController_1 = class ProductsController {
                 dto: createProductDto,
                 hasFile: !!file,
                 fileName: file?.originalname,
-                filePath: file?.path,
                 name: createProductDto.name,
                 category: createProductDto.category,
                 price: createProductDto.price,
@@ -50,7 +50,7 @@ let ProductsController = ProductsController_1 = class ProductsController {
             });
             const productData = { ...createProductDto };
             if (file) {
-                productData.imagePath = file.path.replace(/\\/g, '/');
+                productData.imagePath = await (0, image_upload_1.saveUploadedImage)(file);
                 this.logger.log('Added image path to product data:', productData.imagePath);
             }
             else {
@@ -125,7 +125,7 @@ let ProductsController = ProductsController_1 = class ProductsController {
                 }
             }
             if (file) {
-                productData.imagePath = file.path.replace(/\\/g, '/');
+                productData.imagePath = await (0, image_upload_1.saveUploadedImage)(file);
                 this.logger.log('Added image path:', productData.imagePath);
             }
             this.logger.log('Transformed product data:', {
